@@ -236,7 +236,17 @@
         C = await PF.loadContentScript('data/content.js');
       }
       C.projects = C.projects || [];
-      render(); fromHash();
+      render();
+      fromHash();
+      // The sheet is injected after load, when native fragment scrolling may already have run.
+      if (location.hash && cur < 0) {
+        requestAnimationFrame(() => {
+          const section = document.getElementById(location.hash.slice(1));
+          if (cur < 0 && section?.matches('#sheet [data-f]')) {
+            section.scrollIntoView({ block: 'start', behavior: 'instant' });
+          }
+        });
+      }
     } catch (err) {
       $('#loading').textContent = '내용을 불러오지 못했어요. (' + err.message + ')';
     }
